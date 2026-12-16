@@ -17,7 +17,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--output",
         type=Path,
-        default=Path("artifacts/models/catboost_cli.cbm"),
+        default=Path("artifacts/models/catboost_full_model.cbm"),
         help="Path to save the trained model",
     )
 

@@ -11,8 +11,13 @@ permissions:
 
 jobs:
   quality:
-    name: Quality and unit tests
+    name: Quality and unit tests (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
 
     steps:
       - name: Checkout repository
@@ -24,16 +29,19 @@ jobs:
           enable-cache: true
 
       - name: Install Python
-        run: uv python install 3.13
+        run: uv python install ${{ matrix.python-version }}
 
       - name: Install dependencies
-        run: uv sync --locked
+        run: uv sync --locked --python ${{ matrix.python-version }}
 
       - name: Ruff lint
         run: uv run ruff check src/home_credit tests
 
       - name: Ruff format
         run: uv run ruff format --check src/home_credit tests
+
+      - name: Pyright type check
+        run: uv run pyright src/home_credit
 
       - name: Run features, service and API tests
         run: uv run pytest tests/features tests/services tests/api -v

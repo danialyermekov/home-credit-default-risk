@@ -19,7 +19,7 @@ class Trainer:
         self,
         data_dir: Path,
         model_params: dict[str, Any],
-        model_save_path: Path = Path("artifacts/models/catboost_cli.cbm"),
+        model_save_path: Path = Path("artifacts/models/catboost_full_model.cbm"),
         features: tuple[str, ...] = ACCEPTED_FINAL_FEATURES,
         cat_features: tuple[str, ...] = ACCEPTED_CATEGORICAL_FEATURES,
     ) -> None:
@@ -33,25 +33,22 @@ class Trainer:
         applications = pd.read_csv(self.data_dir / "application_train.csv")
         target = applications[["TARGET", "SK_ID_CURR"]].copy()
 
-        tables = {
-            "applications": applications.drop(columns="TARGET"),
-            "bureau": pd.read_csv(self.data_dir / "bureau.csv"),
-            "previous_application": pd.read_csv(
-                self.data_dir / "previous_application.csv"
-            ),
-            "installments_payments": pd.read_csv(
-                self.data_dir / "installments_payments.csv"
-            ),
-            "credit_card_balance": pd.read_csv(
-                self.data_dir / "credit_card_balance.csv"
-            ),
-            "pos_cash_balance": pd.read_csv(self.data_dir / "POS_CASH_balance.csv"),
-            "bureau_balance": pd.read_csv(self.data_dir / "bureau_balance.csv"),
-        }
-
         logger.info("Building train dataset")
 
-        features = build_feature_dataset(**tables, include_id=True)
+        features = build_feature_dataset(
+            applications=applications.drop(columns="TARGET"),
+            bureau=pd.read_csv(self.data_dir / "bureau.csv"),
+            previous_application=pd.read_csv(
+                self.data_dir / "previous_application.csv"
+            ),
+            installments_payments=pd.read_csv(
+                self.data_dir / "installments_payments.csv"
+            ),
+            credit_card_balance=pd.read_csv(self.data_dir / "credit_card_balance.csv"),
+            pos_cash_balance=pd.read_csv(self.data_dir / "POS_CASH_balance.csv"),
+            bureau_balance=pd.read_csv(self.data_dir / "bureau_balance.csv"),
+            include_id=True,
+        )
         features_and_target = pd.merge(
             features[list(self.features) + ["SK_ID_CURR"]],
             target,
