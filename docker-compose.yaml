@@ -22,6 +22,9 @@ services:
       DATABASE_URL: postgresql+psycopg://postgres:${POSTGRES_PASSWORD}@postgres:5432/home_credit
       MODEL_PATH: /app/artifacts/models/catboost_full_model.cbm
       FEATURE_VERSION: v1
+    volumes:
+      # The trained model is mounted at runtime instead of baked into the image.
+      - ./artifacts/models:/app/artifacts/models:ro
     ports:
       - "8000:8000"
     depends_on:

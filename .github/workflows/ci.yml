@@ -11,6 +11,7 @@ permissions:
 
 jobs:
   quality:
+    # Keep this name stable: the main branch ruleset requires this exact check.
     name: Quality and unit tests
     runs-on: ubuntu-latest
 
@@ -35,9 +36,33 @@ jobs:
       - name: Ruff format
         run: uv run ruff format --check src/home_credit tests
 
+      - name: Pyright type check
+        run: uv run pyright src/home_credit
+
       - name: Run features, service and API tests
         run: uv run pytest tests/features tests/services tests/api -v
 
+  python312:
+    name: Unit tests on Python 3.12
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.2.0
+        with:
+          enable-cache: true
+
+      - name: Install Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync --locked --python 3.12
+
+      - name: Run features, service and API tests
+        run: uv run pytest tests/features tests/services tests/api -v
 
   integration:
     name: PostgreSQL integration tests

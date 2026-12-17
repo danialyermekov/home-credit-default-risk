@@ -17,6 +17,7 @@ and compatible dtypes defined by ACCEPTED_FINAL_FEATURES from schema_features.py
 from __future__ import annotations
 
 import json
+import logging
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -48,6 +49,8 @@ from home_credit.schema_features import (
     ACCEPTED_CATEGORICAL_FEATURES,
     ACCEPTED_FINAL_FEATURES,
 )
+
+logger = logging.getLogger(__name__)
 
 
 def load_accepted_final_features(
@@ -87,7 +90,7 @@ def load_accepted_final_features(
 
             cb = CatBoostClassifier()
             cb.load_model(str(p))
-            return list(cb.feature_names_)
+            return list(cb.feature_names_ or ACCEPTED_FINAL_FEATURES)
 
     return list(ACCEPTED_FINAL_FEATURES)
 
@@ -314,14 +317,14 @@ def build_test_features(
         Path(data_dir) / "raw" if (Path(data_dir) / "raw").exists() else Path(data_dir)
     )
 
-    print("Loading application_test.csv...")
+    logger.info("Loading application_test.csv...")
     application_test = pd.read_csv(raw_dir / "application_test.csv")
 
-    print("Building bureau features...")
+    logger.info("Building bureau features...")
     bureau = pd.read_csv(raw_dir / "bureau.csv")
     bureau_features = build_bureau_features(bureau)
 
-    print("Building bureau_balance features...")
+    logger.info("Building bureau_balance features...")
     bureau_balance = pd.read_csv(raw_dir / "bureau_balance.csv")
     bureau_balance_features = build_bureau_balance_features(
         bureau_balance,
@@ -329,30 +332,30 @@ def build_test_features(
     )
     del bureau_balance
 
-    print("Building previous_application features...")
+    logger.info("Building previous_application features...")
     previous_application = pd.read_csv(raw_dir / "previous_application.csv")
     previous_application_features = build_previous_application_features(
         previous_application
     )
     del previous_application
 
-    print("Building credit_card features...")
+    logger.info("Building credit_card features...")
     credit_card_balance = pd.read_csv(raw_dir / "credit_card_balance.csv")
     credit_card_features = build_credit_card_features(credit_card_balance)
     del credit_card_balance
 
-    print("Building installments features...")
+    logger.info("Building installments features...")
     installments_payments = pd.read_csv(raw_dir / "installments_payments.csv")
     installments_features = build_installments_features(installments_payments)
     del installments_payments
 
-    print("Building pos_cash features...")
+    logger.info("Building pos_cash features...")
     pos_cash_balance = pd.read_csv(raw_dir / "POS_CASH_balance.csv")
     pos_cash_features = build_pos_cash_features(pos_cash_balance)
     del pos_cash_balance
     del bureau
 
-    print("Assembling final test feature matrix...")
+    logger.info("Assembling final test feature matrix...")
     test_features = assemble_features(
         application=application_test,
         bureau_features_df=bureau_features,
@@ -364,18 +367,19 @@ def build_test_features(
         include_id=include_id,
     )
 
-    print(f"Assembly complete. Feature matrix shape: {test_features.shape}")
+    logger.info("Assembly complete. Feature matrix shape: %s", test_features.shape)
 
     if output_path is not None:
         out_file = Path(output_path)
         out_file.parent.mkdir(parents=True, exist_ok=True)
         test_features.to_parquet(out_file, index=not include_id)
-        print(f"Saved feature matrix to: {out_file}")
+        logger.info("Saved feature matrix to: %s", out_file)
 
     return test_features
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(message)s")
     build_test_features(
         output_path="data/processed/application_test_features.parquet",
     )

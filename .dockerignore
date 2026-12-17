@@ -14,6 +14,7 @@ research/
 tests/
 outputs/
 mlartifacts/
+artifacts/
 catboost_info/
 __marimo__/
 
